@@ -1,0 +1,96 @@
+name: Promote relay/main
+
+# Sent by acceptance-test-runner when a nightly resync of relay/sdk-upgrade finishes.
+on:
+  repository_dispatch:
+    types: [relay-resync-success, relay-resync-failure]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relay-promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: relay-release
+    env:
+      SHA: ${{ github.event.client_payload.rollup_sha || github.event.client_payload.commit_sha }}
+    steps:
+      - name: Validate payload
+        env:
+          EVENT: ${{ github.event.action }}
+        run: |
+          echo "Event: $EVENT, sha: $SHA"
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::invalid rollup sha '$SHA'"; exit 1; }
+
+      - uses: actions/checkout@v6
+        if: github.event.action == 'relay-resync-success'
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELAY_PROMOTE_DEPLOY_KEY }}
+
+      - name: Fast-forward relay/main and tag the release
+        id: promote
+        if: github.event.action == 'relay-resync-success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin relay/sdk-upgrade relay/main
+          git merge-base --is-ancestor "$SHA" origin/relay/sdk-upgrade \
+            || { echo "::error::$SHA is not on relay/sdk-upgrade"; exit 1; }
+          git merge-base --is-ancestor origin/relay/main "$SHA" \
+            || { echo "::error::relay/main is not an ancestor of $SHA; cannot fast-forward"; exit 1; }
+          git push origin "$SHA:refs/heads/relay/main"
+
+          TAG=$(git tag --points-at "$SHA" --list 'relay-chain-*' | head -n1)
+          if [[ -z $TAG ]]; then
+            BASE="relay-chain-$(date -u +%Y-%m-%d)"
+            TAG=$BASE
+            n=1
+            while git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; do TAG="$BASE.$n"; n=$((n + 1)); done
+            gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Promoted $SHA to relay/main as $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/create-github-app-token@v2
+        id: app
+        if: github.event.action == 'relay-resync-success'
+        with:
+          app-id: ${{ vars.RELAY_RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELAY_RELEASE_BOT_PRIVATE_KEY }}
+          owner: Sovereign-Labs
+          repositories: sov-rollup-cdk-starter
+          permission-contents: write
+
+      - name: Dispatch relay-release to sov-rollup-cdk-starter
+        if: github.event.action == 'relay-resync-success'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ steps.promote.outputs.tag }}
+        run: |
+          jq -n --arg tag "$TAG" --arg sha "$SHA" \
+            '{event_type: "relay-release", client_payload: {tag: $tag, sha: $sha}}' \
+            | gh api repos/Sovereign-Labs/sov-rollup-cdk-starter/dispatches --input -
+
+      - name: Slack notification on resync failure
+        if: github.event.action == 'relay-resync-failure'
+        uses: slackapi/slack-github-action@v3.0.5
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: ${{ toJSON(format('❌ *Relay resync failed*{0}{0}relay/sdk-upgrade commit `{1}` was not promoted to relay/main.{0}{0}*Duration:* {2}s{0}*Logs:* `less -R /opt/acceptance-tests-runner/test-runs/{3}/logs/output.log`{0}{0}```{4}```{0}*Workflow run:* {5}/{6}/actions/runs/{7}', fromJSON('"\n"'), env.SHA, github.event.client_payload.test_duration_seconds, github.event.client_payload.test_dir_name, github.event.client_payload.error_logs, github.server_url, github.repository, github.run_id)) }}
+
+      - name: Slack notification on promotion failure
+        if: failure()
+        uses: slackapi/slack-github-action@v3.0.5
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: ${{ toJSON(format('⚠️ *relay/main promotion failed*{0}{0}Event `{1}` for commit `{2}`. Manual intervention required.{0}{0}*Workflow run:* {3}/{4}/actions/runs/{5}', fromJSON('"\n"'), github.event.action, env.SHA, github.server_url, github.repository, github.run_id)) }}
