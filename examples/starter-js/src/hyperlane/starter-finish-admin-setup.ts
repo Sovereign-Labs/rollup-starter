@@ -73,6 +73,7 @@ const paymasterUpdateCall: RuntimeCall = {
                     // ["0x5df8660d298AcD51b05392E310eD2fE449aC6901", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
                     // ["0x87641E21543BEdc70e4F34a254E6abAb8c16EC35", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
                     // ["0xa984c4ca650b265E9db76f8713A9A626F704B83a", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}]
+                    // ["0x63186f528bcb8d3c60A28dC21e58E07d74f361Dc", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}]
                     // Add more allowed payees here. Do not uncomment previous payees - it will just bloat the callmessage. 
                 ]
             }
