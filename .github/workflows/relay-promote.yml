@@ -1,9 +1,13 @@
 name: Promote relay/main
 
-# Sent by acceptance-test-runner when a nightly resync of relay/sdk-upgrade finishes.
+# Nightly release gate. Asks acceptance-test-runner (Hetzner) about the resync from genesis
+# of relay/sdk-upgrade; the runner starts one when there is none or the last one failed.
+# When it passed, relay/main is fast-forwarded to it and released. The host holds no GitHub
+# credential: this workflow is the only side that talks to the other.
 on:
-  repository_dispatch:
-    types: [relay-resync-success, relay-resync-failure]
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,27 +21,50 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: relay-release
-    env:
-      SHA: ${{ github.event.client_payload.rollup_sha || github.event.client_payload.commit_sha }}
     steps:
-      - name: Validate payload
+      - name: Ask the runner
+        id: gate
         env:
-          EVENT: ${{ github.event.action }}
+          RUNNER_URL: ${{ secrets.ACCEPTANCE_SERVER_API_URL }}
+          RUNNER_TOKEN: ${{ secrets.ACCEPTANCE_SERVER_API_TOKEN }}
         run: |
-          echo "Event: $EVENT, sha: $SHA"
-          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::invalid rollup sha '$SHA'"; exit 1; }
+          refs=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/relay/sdk-upgrade refs/heads/relay/main)
+          sdk=$(awk '$2 == "refs/heads/relay/sdk-upgrade" { print $1 }' <<<"$refs")
+          main=$(awk '$2 == "refs/heads/relay/main" { print $1 }' <<<"$refs")
+          [[ -n $sdk && -n $main ]] || { echo "::error::relay/sdk-upgrade or relay/main missing"; exit 1; }
+          echo "sha=$sdk" >>"$GITHUB_OUTPUT"
+
+          # Retrying is safe: a repeated call finds the resync the first one started (running).
+          jq -n --arg sdk "$sdk" --arg main "$main" '{sdk_upgrade_sha: $sdk, relay_main_sha: $main}' \
+            | curl -fsS --max-time 60 --retry 3 --retry-all-errors -X POST "${RUNNER_URL%/}/relay-resync" \
+                -H @<(printf 'Authorization: Bearer %s\n' "$RUNNER_TOKEN") \
+                -H 'Content-Type: application/json' --data-binary @- >response.json
+
+          outcome=$(jq -r .outcome response.json)
+          {
+            echo "outcome=$outcome"
+            echo "last_status=$(jq -r '.last_run.status // ""' response.json)"
+            echo "last_run_id=$(jq -r '.last_run.run_id // ""' response.json)"
+            echo "last_duration=$(jq -r '.last_run.duration_seconds // ""' response.json)"
+            echo "last_error<<EOF_LAST_ERROR"
+            jq -r '.last_run.error // ""' response.json | head -c 2000 | grep -v '^EOF_LAST_ERROR$' || true
+            echo "EOF_LAST_ERROR"
+          } >>"$GITHUB_OUTPUT"
+          echo "relay/sdk-upgrade \`$sdk\`: **$outcome**, $(jq -r .message response.json)" >>"$GITHUB_STEP_SUMMARY"
+          [[ $outcome != error ]] || { echo "::error::$(jq -r .message response.json)"; exit 1; }
 
       - uses: actions/checkout@v6
-        if: github.event.action == 'relay-resync-success'
+        if: steps.gate.outputs.outcome == 'promote'
         with:
           fetch-depth: 0
           ssh-key: ${{ secrets.RELAY_PROMOTE_DEPLOY_KEY }}
 
       - name: Fast-forward relay/main and tag the release
         id: promote
-        if: github.event.action == 'relay-resync-success'
+        if: steps.gate.outputs.outcome == 'promote'
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.gate.outputs.sha }}
         run: |
           git fetch origin relay/sdk-upgrade relay/main
           git merge-base --is-ancestor "$SHA" origin/relay/sdk-upgrade \
@@ -59,7 +86,7 @@ jobs:
 
       - uses: actions/create-github-app-token@v2
         id: app
-        if: github.event.action == 'relay-resync-success'
+        if: steps.gate.outputs.outcome == 'promote'
         with:
           app-id: ${{ vars.RELAY_RELEASE_BOT_APP_ID }}
           private-key: ${{ secrets.RELAY_RELEASE_BOT_PRIVATE_KEY }}
@@ -68,29 +95,30 @@ jobs:
           permission-contents: write
 
       - name: Dispatch relay-release to sov-rollup-cdk-starter
-        if: github.event.action == 'relay-resync-success'
+        if: steps.gate.outputs.outcome == 'promote'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           TAG: ${{ steps.promote.outputs.tag }}
+          SHA: ${{ steps.gate.outputs.sha }}
         run: |
           jq -n --arg tag "$TAG" --arg sha "$SHA" \
             '{event_type: "relay-release", client_payload: {tag: $tag, sha: $sha}}' \
             | gh api repos/Sovereign-Labs/sov-rollup-cdk-starter/dispatches --input -
 
       - name: Slack notification on resync failure
-        if: github.event.action == 'relay-resync-failure'
+        if: steps.gate.outputs.outcome == 'started' && steps.gate.outputs.last_status == 'Failed'
         uses: slackapi/slack-github-action@v3.0.5
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
           webhook-type: incoming-webhook
           payload: |
-            text: ${{ toJSON(format('❌ *Relay resync failed*{0}{0}relay/sdk-upgrade commit `{1}` was not promoted to relay/main.{0}{0}*Duration:* {2}s{0}*Logs:* `less -R /opt/acceptance-tests-runner/test-runs/{3}/logs/output.log`{0}{0}```{4}```{0}*Workflow run:* {5}/{6}/actions/runs/{7}', fromJSON('"\n"'), env.SHA, github.event.client_payload.test_duration_seconds, github.event.client_payload.test_dir_name, github.event.client_payload.error_logs, github.server_url, github.repository, github.run_id)) }}
+            text: ${{ toJSON(format('❌ *Relay resync failed*{0}{0}relay/sdk-upgrade commit `{1}` was not promoted to relay/main. The runner has started tonight''s retry.{0}{0}*Duration:* {2}s{0}*Logs:* `less -R /opt/acceptance-tests-runner/test-runs/{3}/logs/output.log`{0}{0}```{4}```{0}*Workflow run:* {5}/{6}/actions/runs/{7}', fromJSON('"\n"'), steps.gate.outputs.sha, steps.gate.outputs.last_duration, steps.gate.outputs.last_run_id, steps.gate.outputs.last_error, github.server_url, github.repository, github.run_id)) }}
 
-      - name: Slack notification on promotion failure
+      - name: Slack notification on gate or promotion failure
         if: failure()
         uses: slackapi/slack-github-action@v3.0.5
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
           webhook-type: incoming-webhook
           payload: |
-            text: ${{ toJSON(format('⚠️ *relay/main promotion failed*{0}{0}Event `{1}` for commit `{2}`. Manual intervention required.{0}{0}*Workflow run:* {3}/{4}/actions/runs/{5}', fromJSON('"\n"'), github.event.action, env.SHA, github.server_url, github.repository, github.run_id)) }}
+            text: ${{ toJSON(format('⚠️ *Relay release gate failed*{0}{0}Runner outcome `{1}` for relay/sdk-upgrade commit `{2}`. Manual intervention required.{0}{0}*Workflow run:* {3}/{4}/actions/runs/{5}', fromJSON('"\n"'), steps.gate.outputs.outcome || 'none (runner unreachable or step failed)', steps.gate.outputs.sha, github.server_url, github.repository, github.run_id)) }}
