@@ -74,6 +74,26 @@ const paymasterUpdateCall: RuntimeCall = {
                     // ["0x87641E21543BEdc70e4F34a254E6abAb8c16EC35", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
                     // ["0xa984c4ca650b265E9db76f8713A9A626F704B83a", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}]
                     // ["0x63186f528bcb8d3c60A28dC21e58E07d74f361Dc", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}]
+                    // ["0x4C680A0b1e3403AC5c55f891Dfc5b1e8c3c968c0", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xB9d0bbc603E5f0aE0C4508572CEC0a644059C0Fe", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xf1649C78154E93D7dFFa8A05a9671A2d04CF75FD", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xB9434331436Ef5B73D4E034F896af0FC995f5a8C", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xeb631b9E9C1Aac4E6550D54B221234515dd9f2C3", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x9D3c4A5Da06B357eE3467C1Ad7eD2e9b3DB07e43", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x7B1494d60c35AC31336891da83710d90835276c5", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x650dE606498016f5d8BB885f2b401f5EF16edD99", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x0BD803fEE9a6C821e2540DA36Dba681251B899b3", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xfA69CD7c0Ac84a3e3C2cbC8E8649C9d227c4066A", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x2E611dA65f88625b7dbF33454743c49E3301669e", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x341620BCC3AEB84030e49859078D54fe6B552584", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xeBd86D2190ef1Ba37E3A5b1F51F4362a9Fc49c67", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x07539Bfd70355399075c5025d21d12Ee2fC44BFF", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xAB71f8c43c701CD0b728B6752aCcd064c0C307cF", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x3C607D18C7231F5A47A88C726bB89c8e689Ef0A9", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x2D25254aD8A3378b9Fe2B2B0eFeB78Ad18AEfd32", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xE5216a6F1DCa62CF199320Ca9c1204AFD66A7E4B", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0x397Ad114684edE0D2DDA1dA12624E1ca2144E045", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
+                    // ["0xa69873eD7BF8Ab54607C9F85d512fA3460309A5D", {allow: {max_fee: null, gas_limit: null, transaction_limit: null, max_gas_price: null}}],
                     // Add more allowed payees here. Do not uncomment previous payees - it will just bloat the callmessage. 
                 ]
             }
