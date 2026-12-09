@@ -177,7 +177,7 @@ pub fn recorded_data_bounds(snapshots_dir: &Path) -> anyhow::Result<Option<Recor
 
 fn default_build_targets() -> BuildTargets {
     let mut targets = BuildTargets::upgrade_simulator_defaults();
-    // The soak binary signs transactions using Runtime::CHAIN_HASH, so it must be built with the
+    // The soak binary signs transactions using Runtime::chain_hash(), so it must be built with the
     // exact same runtime-shaping features as the rollup binary. Both must also be compiled
     // against the acceptance-test constants manifest (like the local-HEAD builds are): among
     // other things it carries the CHAIN_HASH_OVERRIDES without which the historical DA

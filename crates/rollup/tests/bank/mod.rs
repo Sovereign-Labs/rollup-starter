@@ -101,10 +101,10 @@ async fn send_test_create_token_tx(client: &NodeClient) -> Result<(), anyhow::Er
     let gas_limit = None;
     let tx = Transaction::<Runtime<TestSpec>, TestSpec>::new_signed_tx(
         &key,
-        &<Runtime<TestSpec> as sov_modules_stf_blueprint::Runtime<TestSpec>>::CHAIN_HASH,
+        &<Runtime<TestSpec> as sov_modules_stf_blueprint::Runtime<TestSpec>>::chain_hash(),
         UnsignedTransaction::new(
             msg,
-            <Runtime<TestSpec> as sov_modules_stf_blueprint::Runtime<TestSpec>>::CHAIN_HASH,
+            <Runtime<TestSpec> as sov_modules_stf_blueprint::Runtime<TestSpec>>::chain_hash(),
             max_priority_fee,
             MAX_TX_FEE,
             UniquenessData::Generation(generation),

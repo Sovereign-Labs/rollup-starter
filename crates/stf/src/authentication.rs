@@ -60,7 +60,7 @@ where
         match input {
             EvmAndEip712AuthenticatorInput::Evm(tx) => {
                 let (tx_and_raw_hash, auth_data, runtime_call) =
-                    sov_evm::authenticate::<_, _>(&tx.data, &Rt::CHAIN_HASH, state)?;
+                    sov_evm::authenticate::<_, _>(&tx.data, &Rt::chain_hash(), state)?;
 
                 Ok((
                     tx_and_raw_hash,
@@ -82,7 +82,7 @@ where
                 let (tx_and_raw_hash, auth_data, runtime_call) =
                     sov_modules_api::capabilities::authenticate::<_, S, Rt>(
                         &tx.data,
-                        &Rt::CHAIN_HASH,
+                        &Rt::chain_hash(),
                         state,
                     )?;
 
@@ -162,7 +162,7 @@ where
         let (tx_and_raw_hash, auth_data, runtime_call) =
             sov_modules_api::capabilities::authenticate::<_, S, Rt>(
                 &input.data,
-                &Rt::CHAIN_HASH,
+                &Rt::chain_hash(),
                 state,
             )
             .map_err(|e| match e {
