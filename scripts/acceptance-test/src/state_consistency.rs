@@ -209,12 +209,12 @@ fn create_assert_block_state_tx(
     Ok(TransactionType::<Runtime, Spec>::sign(
         message,
         key.clone(),
-        &Runtime::CHAIN_HASH,
+        &Runtime::chain_hash(),
         TxDetails {
             max_priority_fee_bips: TEST_DEFAULT_MAX_PRIORITY_FEE,
             max_fee: TEST_DEFAULT_MAX_FEE,
             gas_limit: None,
-            chain_hash_fragment: chain_hash_fragment(&Runtime::CHAIN_HASH),
+            chain_hash_fragment: chain_hash_fragment(&Runtime::chain_hash()),
         },
         &mut HashMap::from([(key.pub_key(), 0)]),
     ))

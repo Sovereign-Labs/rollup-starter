@@ -682,7 +682,7 @@ fn save_mock_data(directories: Directories) -> Result<(), anyhow::Error> {
 fn encode_and_sign_tx(msg: RuntimeCall<Spec>) -> Result<RawTx, anyhow::Error> {
     let utx = UnsignedTransaction::<Runtime, Spec>::new(
         msg,
-        <Runtime as sov_modules_stf_blueprint::Runtime<Spec>>::CHAIN_HASH,
+        <Runtime as sov_modules_stf_blueprint::Runtime<Spec>>::chain_hash(),
         PriorityFeeBips(0),
         Amount::new(100_000_000),
         UniquenessData::Generation(0),
@@ -696,7 +696,7 @@ fn encode_and_sign_tx(msg: RuntimeCall<Spec>) -> Result<RawTx, anyhow::Error> {
 
     let tx: Transaction<Runtime, Spec> = Transaction::new_signed_tx(
         &priv_key,
-        &<Runtime as sov_modules_stf_blueprint::Runtime<Spec>>::CHAIN_HASH,
+        &<Runtime as sov_modules_stf_blueprint::Runtime<Spec>>::chain_hash(),
         utx,
     );
     let tx = RawTx::new(borsh::to_vec(&tx).unwrap());
