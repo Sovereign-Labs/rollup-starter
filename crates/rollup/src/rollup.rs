@@ -2,7 +2,7 @@
 //! StarterRollup provides a minimal self-contained rollup implementation
 
 use async_trait::async_trait;
-use axum::extract::{ConnectInfo, State};
+use axum::extract::State;
 use axum::response::IntoResponse;
 use axum::routing::post;
 use axum::Json;
@@ -23,7 +23,6 @@ use sov_rest_utils::ApiResult;
 use sov_rollup_interface::da::DaBlobHash;
 use sov_rollup_interface::node::da::DaService as DaServiceTrait;
 use sov_sequencer::rest_api::{AcceptTx, TxInfoWithConfirmation};
-use std::net::SocketAddr;
 
 use sov_mock_zkvm::MockZkVerifier;
 use sov_rollup_full_node_interface::StateUpdateReceiver;
@@ -35,7 +34,7 @@ use sov_rollup_interface::zk::aggregated_proof::{
     AggregatedProofPublicData, SerializedAggregatedProof,
 };
 use sov_rollup_interface::zk::ZkVerifier;
-use sov_sequencer::{ProofBlobSender, SeqConfigExtension, Sequencer, TxStatus};
+use sov_sequencer::{ProofBlobSender, RateLimiting, SeqConfigExtension, Sequencer, TxStatus};
 use sov_shutdown::{PrimaryShutdownController, SecondaryShutdownController};
 use sov_state::nomt::prover_storage::NomtProverStorage;
 use sov_state::DefaultStorageSpec;
@@ -216,6 +215,7 @@ impl FullNodeBlueprint<Native> for StarterRollup<Native> {
             extension: SeqConfigExtension {
                 max_log_limit: config.max_log_limit,
                 response_size_limit: config.response_size_limit, // Limit our response size to 1MB, leaving 30kb for headers, overhead, and misestimation.
+                exempt_response_size_limit: config.exempt_response_size_limit,
             },
             sequencer_rollup_address: rollup_config.sequencer.rollup_address,
             sequencer_da_address,
@@ -239,7 +239,7 @@ impl sov_modules_rollup_blueprint::WalletBlueprint<Native> for StarterRollup<Nat
 
 /// Handler for accepting EIP712 authenticated transactions
 async fn accept_eip712_tx<Seq>(
-    connect_info: ConnectInfo<SocketAddr>,
+    rate_limiting: RateLimiting,
     State(sequencer): State<Seq>,
     tx: Json<AcceptTx>,
 ) -> ApiResult<
@@ -255,7 +255,7 @@ where
 
     // Submit to sequencer (similar to axum_accept_tx but with EIP712 auth)
     let tx_with_hash = sequencer
-        .accept_tx(encoded_tx, connect_info.0.ip())
+        .accept_tx(encoded_tx, rate_limiting)
         .await
         .map_err(|e| {
             if e.status.is_server_error() {
