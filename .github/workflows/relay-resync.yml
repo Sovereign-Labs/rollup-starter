@@ -1,0 +1,40 @@
+name: Relay resync from genesis
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+
+permissions:
+  contents: read
+  statuses: write
+
+concurrency:
+  group: relay-promote
+  cancel-in-progress: false
+
+jobs:
+  resync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: relay-release
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start manually or check the current candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNNER_URL: ${{ secrets.ACCEPTANCE_SERVER_API_URL }}
+          RUNNER_TOKEN: ${{ secrets.ACCEPTANCE_SERVER_API_TOKEN }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'start' || 'poll' }}
+        run: bash .github/scripts/relay-resync.sh "$MODE"
+      - name: Alert on resync or communication failure
+        if: failure()
+        uses: slackapi/slack-github-action@v3.0.5
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: "Relay resync failed or could not be verified. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
