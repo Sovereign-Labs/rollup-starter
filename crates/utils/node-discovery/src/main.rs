@@ -107,10 +107,12 @@ async fn main() -> anyhow::Result<()> {
 
     let max_age = std::time::Duration::from_millis(args.max_age_millis);
 
+    // The output file is written only after a successful read of the cluster
+    // state, never at startup. Until then nginx keeps whatever it loaded last:
+    // the previous topology, or the deployment's stub on a fresh host. Any key
+    // the stub sets (e.g. a "not synced yet" marker) therefore survives until
+    // the first real update prunes it.
     let config_path = PathBuf::from(args.output_file);
-
-    let content = create_lua_backend_cache_content(&ClusterInfo::default());
-    write_to_file_atomically(&config_path, &content).await?;
 
     let cluster_info_service = ClusterInfoService::spawn(
         &args.database_url,
@@ -133,30 +135,41 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Brings the shared dict in line with `want`. Old workers keep serving from
+/// the dict while this runs, so wanted keys are overwritten in place first and
+/// everything else is deleted afterwards: a key present before and after is
+/// never missing, which a `flush_all()` followed by `set()` cannot guarantee.
+/// Keys set by other writers are removed too.
+const APPLY_WANT: &str = r#"local c = ngx.shared.backend_cache
+for k, v in pairs(want) do c:set(k, v) end
+for _, k in ipairs(c:get_keys(0)) do
+  if want[k] == nil then c:delete(k) end
+end"#;
+
+/// Renders the Lua that nginx runs (`init_by_lua_file`) on every reload: the
+/// backends of `cluster_info` as the `want` table, followed by [`APPLY_WANT`].
 fn create_lua_backend_cache_content(cluster_info: &ClusterInfo) -> String {
-    let mut lines = vec![
-        "local c = ngx.shared.backend_cache".to_string(),
-        "c:flush_all()".to_string(),
-    ];
+    let leader = cluster_info
+        .leader
+        .iter()
+        .map(|node| ("leader".to_owned(), node));
+    let followers = cluster_info
+        .followers
+        .values()
+        .enumerate()
+        .map(|(index, node)| (format!("follower_{}", index + 1), node));
 
-    if let Some(leader) = &cluster_info.leader {
-        lines.push(format!("c:set(\"leader\", \"{}\")", leader.address));
-    }
+    let entries: String = leader
+        .chain(followers)
+        .map(|(key, node)| format!("  {key} = \"{}\",\n", node.address))
+        .collect();
 
-    for (index, follower) in cluster_info.followers.values().enumerate() {
-        lines.push(format!(
-            "c:set(\"follower_{}\", \"{}\")",
-            index + 1,
-            follower.address
-        ));
-    }
-
-    lines.join("\n")
+    format!("local want = {{\n{entries}}}\n{APPLY_WANT}")
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{create_lua_backend_cache_content, ClusterInfo};
+    use super::{create_lua_backend_cache_content, ClusterInfo, APPLY_WANT};
     use sov_proxy_utils::{NodeInfo, OffsetDateTime};
     use std::collections::BTreeMap;
 
@@ -168,14 +181,20 @@ mod tests {
         }
     }
 
+    /// The generated `want` table, checking that [`APPLY_WANT`] follows it.
+    fn want_table(cluster_info: &ClusterInfo) -> String {
+        let content = create_lua_backend_cache_content(cluster_info);
+        content
+            .strip_suffix(APPLY_WANT)
+            .unwrap_or_else(|| panic!("Missing sync logic in:\n{content}"))
+            .to_owned()
+    }
+
     #[test]
     fn test_lua_backend_cache_content_for_empty_cluster() {
         let cluster_info = ClusterInfo::default();
 
-        assert_eq!(
-            create_lua_backend_cache_content(&cluster_info),
-            "local c = ngx.shared.backend_cache\nc:flush_all()"
-        );
+        assert_eq!(want_table(&cluster_info), "local want = {\n}\n");
     }
 
     #[test]
@@ -186,8 +205,8 @@ mod tests {
         };
 
         assert_eq!(
-            create_lua_backend_cache_content(&cluster_info),
-            "local c = ngx.shared.backend_cache\nc:flush_all()\nc:set(\"leader\", \"127.0.0.1:3030\")"
+            want_table(&cluster_info),
+            "local want = {\n  leader = \"127.0.0.1:3030\",\n}\n"
         );
     }
 
@@ -209,8 +228,8 @@ mod tests {
         };
 
         assert_eq!(
-            create_lua_backend_cache_content(&cluster_info),
-            "local c = ngx.shared.backend_cache\nc:flush_all()\nc:set(\"leader\", \"127.0.0.1:3030\")\nc:set(\"follower_1\", \"127.0.0.1:3031\")\nc:set(\"follower_2\", \"127.0.0.1:3032\")"
+            want_table(&cluster_info),
+            "local want = {\n  leader = \"127.0.0.1:3030\",\n  follower_1 = \"127.0.0.1:3031\",\n  follower_2 = \"127.0.0.1:3032\",\n}\n"
         );
     }
 }
