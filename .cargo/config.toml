@@ -1,0 +1,2 @@
+[env]
+RECURSION_SRC_PATH = { value = "vendor/risc0/recursion_zkr.zip", relative = true }
