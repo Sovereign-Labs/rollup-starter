@@ -275,8 +275,7 @@ With this change, the gas cost of each transaction will be covered by the sender
 - Verify you're using the correct Rust version (1.93.0 or later)
 
 **Rollup crashed with `buckets exhausted` error**
-- Increase parameter `storage.user_hashtable_buckets`
-- Clean the rollup database and resync from DA layer
+- Increase parameter `storage.user_hashtable_buckets` and restart; the existing hashtable is grown at startup (the value can never be lowered)
 
 ## Additional Resources
 For more details, visit the [Sovereign SDK documentation](https://docs.sovereign.xyz).
