@@ -1,0 +1,90 @@
+name: Promote relay/main
+
+on:
+  workflow_dispatch:
+
+permissions:
+  statuses: read
+  contents: write
+
+concurrency:
+  group: relay-promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: relay-release
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Require completed genesis resync for the candidate
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNNER_URL: ${{ secrets.ACCEPTANCE_SERVER_API_URL }}
+          RUNNER_TOKEN: ${{ secrets.ACCEPTANCE_SERVER_API_TOKEN }}
+        run: bash .github/scripts/relay-resync.sh promote
+
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELAY_PROMOTE_DEPLOY_KEY }}
+
+      - name: Fast-forward relay/main and tag the release
+        id: promote
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.gate.outputs.sha }}
+        run: |
+          git fetch origin relay/sdk-upgrade relay/main
+          [[ "$SHA" == "$(git rev-parse origin/relay/sdk-upgrade)" ]] \
+            || { echo "::error::$SHA is no longer the relay/sdk-upgrade tip"; exit 1; }
+          [[ "$SHA" != "$(git rev-parse origin/relay/main)" ]] \
+            || { echo "::error::Already on relay/main"; exit 1; }
+          git merge-base --is-ancestor origin/relay/main "$SHA" \
+            || { echo "::error::relay/main is not an ancestor of $SHA; cannot fast-forward"; exit 1; }
+          git push origin "$SHA:refs/heads/relay/main"
+
+          TAG=$(git tag --points-at "$SHA" --list 'relay-chain-*' | head -n1)
+          if [[ -z $TAG ]]; then
+            BASE="relay-chain-$(date -u +%Y-%m-%d)"
+            TAG=$BASE
+            n=1
+            while git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; do TAG="$BASE.$n"; n=$((n + 1)); done
+            gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Promoted $SHA to relay/main as $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/create-github-app-token@v2
+        id: app
+        with:
+          app-id: ${{ vars.RELAY_RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELAY_RELEASE_BOT_PRIVATE_KEY }}
+          owner: Sovereign-Labs
+          repositories: sov-rollup-cdk-starter
+          permission-contents: write
+
+      - name: Dispatch relay-release to sov-rollup-cdk-starter
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ steps.promote.outputs.tag }}
+          SHA: ${{ steps.gate.outputs.sha }}
+        run: |
+          jq -n --arg tag "$TAG" --arg sha "$SHA" \
+            '{event_type: "relay-release", client_payload: {tag: $tag, sha: $sha}}' \
+            | gh api repos/Sovereign-Labs/sov-rollup-cdk-starter/dispatches --input -
+
+      - name: Slack notification on gate or promotion failure
+        if: failure()
+        uses: slackapi/slack-github-action@v3.0.5
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: "Relay promotion failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
