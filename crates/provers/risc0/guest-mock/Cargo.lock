@@ -996,9 +996,9 @@ checksum = "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b"
 
 [[package]]
 name = "bytes"
-version = "1.11.1"
+version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
+checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 dependencies = [
  "serde",
 ]
@@ -1030,9 +1030,9 @@ dependencies = [
 
 [[package]]
 name = "celestia-proto"
-version = "1.2.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5da02f90fe79e24d5bb2afdb954fe1a8a155730882f6cc6afe62541b895894b6"
+checksum = "cfe2beba7214f6e1fea027427b9bd6379c7bfe26726e4abb8c04b48a9d4b7dc1"
 dependencies = [
  "bytes",
  "prost",
@@ -1046,9 +1046,9 @@ dependencies = [
 
 [[package]]
 name = "celestia-types"
-version = "1.2.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "776c7431760c085af7331812629cc13144eeb6dd5051f459334c74f2b6e0ceb0"
+checksum = "0f8c1bd6bb1b6bc323f3381fe300249cede372a79da68c61da545224ab3dd89b"
 dependencies = [
  "base64",
  "bech32",
@@ -2328,18 +2328,18 @@ dependencies = [
 
 [[package]]
 name = "jsonrpsee"
-version = "0.26.0"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3f3f48dc3e6b8bd21e15436c1ddd0bc22a6a54e8ec46fedd6adf3425f396ec6a"
+checksum = "3769133682899672859b79e20d975ce26a5dd04cf945162de29c094eef217ea2"
 dependencies = [
  "jsonrpsee-types",
 ]
 
 [[package]]
 name = "jsonrpsee-types"
-version = "0.26.0"
+version = "0.26.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc88ff4688e43cc3fa9883a8a95c6fa27aa2e76c96e610b737b6554d650d7fd5"
+checksum = "1a7204cbc9d1e6981affdf013033224d6cb5e4175b89474f812bc418752b6e58"
 dependencies = [
  "http",
  "serde",
@@ -2496,9 +2496,9 @@ dependencies = [
 
 [[package]]
 name = "lumina-utils"
-version = "1.2.0"
+version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86a02469dc5f4f59dc52938c36582b1b9ec4ab0475ab1deb7cac2b21378e493e"
+checksum = "69fdc1180bda520f6040a498bc58159ee0e1c2933cccbd26d86304d4589097e4"
 dependencies = [
  "js-sys",
 ]
@@ -2625,13 +2625,13 @@ checksum = "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084"
 [[package]]
 name = "nearly-linear"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 
 [[package]]
 name = "nmt-rs"
-version = "0.2.5"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d9149cb486570ac43944740ac8ea83d309d44d6a2cd2cd856606f43e40c6429"
+checksum = "cfe424ea741567896c4d195572ba8550f4ab9e82785690279f2ca1e58835ba42"
 dependencies = [
  "borsh",
  "bytes",
@@ -4244,7 +4244,7 @@ dependencies = [
 [[package]]
 name = "sov-accounts"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4259,7 +4259,7 @@ dependencies = [
 [[package]]
 name = "sov-address"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "alloy-primitives",
  "anyhow",
@@ -4277,7 +4277,7 @@ dependencies = [
 [[package]]
 name = "sov-attester-incentives"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4296,7 +4296,7 @@ dependencies = [
 [[package]]
 name = "sov-bank"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4315,7 +4315,7 @@ dependencies = [
 [[package]]
 name = "sov-blob-storage"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4334,7 +4334,7 @@ dependencies = [
 [[package]]
 name = "sov-build"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4345,7 +4345,7 @@ dependencies = [
 [[package]]
 name = "sov-capabilities"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "sov-accounts",
@@ -4365,7 +4365,7 @@ dependencies = [
 [[package]]
 name = "sov-celestia-adapter"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4393,7 +4393,7 @@ dependencies = [
 [[package]]
 name = "sov-chain-config"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "borsh",
  "hex",
@@ -4406,7 +4406,7 @@ dependencies = [
 [[package]]
 name = "sov-chain-state"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4422,7 +4422,7 @@ dependencies = [
 [[package]]
 name = "sov-db-types"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "borsh",
  "derivative",
@@ -4436,7 +4436,7 @@ dependencies = [
 [[package]]
 name = "sov-eip712-auth"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4451,7 +4451,7 @@ dependencies = [
 [[package]]
 name = "sov-evm"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "alloy-consensus",
  "alloy-eips",
@@ -4487,7 +4487,7 @@ dependencies = [
 [[package]]
 name = "sov-hyperlane-integration"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4508,7 +4508,7 @@ dependencies = [
 [[package]]
 name = "sov-kernels"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "sov-blob-storage",
@@ -4521,7 +4521,7 @@ dependencies = [
 [[package]]
 name = "sov-metrics"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "bincode",
@@ -4535,7 +4535,7 @@ dependencies = [
 [[package]]
 name = "sov-mock-da"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4556,7 +4556,7 @@ dependencies = [
 [[package]]
 name = "sov-mock-zkvm"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "bincode",
@@ -4574,7 +4574,7 @@ dependencies = [
 [[package]]
 name = "sov-modules-api"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "bech32",
@@ -4605,7 +4605,7 @@ dependencies = [
 [[package]]
 name = "sov-modules-macros"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "bech32",
@@ -4629,7 +4629,7 @@ dependencies = [
 [[package]]
 name = "sov-modules-stf-blueprint"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4646,7 +4646,7 @@ dependencies = [
 [[package]]
 name = "sov-operator-incentives"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4659,7 +4659,7 @@ dependencies = [
 [[package]]
 name = "sov-paymaster"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4676,7 +4676,7 @@ dependencies = [
 [[package]]
 name = "sov-prover-incentives"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4696,7 +4696,7 @@ dependencies = [
 [[package]]
 name = "sov-revenue-share"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4711,7 +4711,7 @@ dependencies = [
 [[package]]
 name = "sov-risc0-adapter"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "bincode",
@@ -4736,7 +4736,7 @@ dependencies = [
 [[package]]
 name = "sov-rollup-interface"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -4757,7 +4757,7 @@ dependencies = [
 [[package]]
 name = "sov-sequencer-registry"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4773,7 +4773,7 @@ dependencies = [
 [[package]]
 name = "sov-state"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "bcs",
@@ -4793,7 +4793,7 @@ dependencies = [
 [[package]]
 name = "sov-test-state-consistency"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4808,7 +4808,7 @@ dependencies = [
 [[package]]
 name = "sov-uniqueness"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "borsh",
@@ -4820,7 +4820,7 @@ dependencies = [
 [[package]]
 name = "sov-universal-wallet"
 version = "0.5.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "alloy-dyn-abi",
  "alloy-primitives",
@@ -4842,7 +4842,7 @@ dependencies = [
 [[package]]
 name = "sov-universal-wallet-macro-helpers"
 version = "0.5.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "bech32",
  "borsh",
@@ -4857,7 +4857,7 @@ dependencies = [
 [[package]]
 name = "sov-universal-wallet-macros"
 version = "0.5.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "sov-universal-wallet-macro-helpers",
  "syn 2.0.117",
@@ -4866,7 +4866,7 @@ dependencies = [
 [[package]]
 name = "sov-zkvm-utils"
 version = "0.3.0"
-source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=32ed14c922bbb013e5abf165e35114da04205f68#32ed14c922bbb013e5abf165e35114da04205f68"
+source = "git+https://github.com/Sovereign-Labs/sovereign-sdk.git?rev=db8559d9271f57d17e726af911975588322cdc14#db8559d9271f57d17e726af911975588322cdc14"
 dependencies = [
  "anyhow",
  "convert_case 0.6.0",
