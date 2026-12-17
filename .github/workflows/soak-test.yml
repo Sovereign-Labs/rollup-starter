@@ -51,8 +51,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.relay_sandbox }}
-          SANDBOX_INSTANCE: i-0d8b17c80423ce6c9
-        run: bash .github/scripts/relay-resync.sh "$MODE"
+        run: |
+          SANDBOX_INSTANCE=$(aws ssm get-parameter --name /relay-resync-sandbox/instance-id --query Parameter.Value --output text)
+          [[ $SANDBOX_INSTANCE =~ ^i-[0-9a-f]{17}$ ]]
+          export SANDBOX_INSTANCE
+          bash .github/scripts/relay-resync.sh "$MODE"
 
   build:
     if: github.event_name != 'workflow_dispatch' || inputs.relay_sandbox == 'disabled'

@@ -27,7 +27,11 @@ sandbox_request() {
   local params command
   params=$(jq -cn --arg s "$sha" --arg m "${main:-$sha}" --arg r "$1" '{Candidate:[$s],Main:[$m],Request:[$r]}')
   command=$(aws ssm send-command --instance-ids "$SANDBOX_INSTANCE" --document-name RelaySandboxResync \
-    --parameters "$params" --query Command.CommandId --output text)
+    --parameters "$params" --query Command.CommandId --output text) || return 1
+  if [[ -z $command || $command == None ]]; then
+    echo "SSM returned no command ID for $SANDBOX_INSTANCE" >&2
+    return 1
+  fi
   echo "Sandbox SSM command $command" >&2
   aws ssm wait command-executed --instance-id "$SANDBOX_INSTANCE" --command-id "$command" || return 1
   aws ssm get-command-invocation --instance-id "$SANDBOX_INSTANCE" --command-id "$command" --query StandardOutputContent --output text

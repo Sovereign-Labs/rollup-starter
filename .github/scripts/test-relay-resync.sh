@@ -43,8 +43,11 @@ echo "Manual resync checks passed"
 
 aws() {
   case "$2" in
-    send-command) echo "ssm $*" >>"$GITHUB_OUTPUT"; echo command-id ;;
-    wait) return 0 ;;
+    send-command)
+      echo "ssm $*" >>"$GITHUB_OUTPUT"
+      [[ ${DENIED:-false} != true ]] || return 1
+      echo "${COMMAND_ID-command-id}" ;;
+    wait) echo wait >>"$GITHUB_OUTPUT" ;;
     get-command-invocation) curl ;;
     *) return 1 ;;
   esac
@@ -56,3 +59,7 @@ STATUS=pending gate poll
 gate promote && exit 1
 grep -q 'context=relay/sandbox-resync -f state=success' "$GITHUB_OUTPUT"
 [[ $(grep -c '^ssm ' "$GITHUB_OUTPUT") == 2 ]]
+
+DENIED=true gate start && exit 1
+COMMAND_ID="" gate start && exit 1
+[[ $(grep -c '^wait$' "$GITHUB_OUTPUT") == 2 ]]
