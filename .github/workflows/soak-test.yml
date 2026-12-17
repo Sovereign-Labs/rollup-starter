@@ -2,6 +2,12 @@ name: Soak Test
 
 on:
   workflow_dispatch:
+    inputs:
+      relay_sandbox:
+        description: Relay sandbox replay
+        type: choice
+        options: [disabled, start, poll]
+        default: disabled
   push:
     branches: ["main"]
   pull_request:
@@ -14,7 +20,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' || inputs.relay_sandbox == 'disabled' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -25,7 +31,31 @@ env:
   SKIP_GUEST_BUILD: 1
 
 jobs:
+  relay-sandbox:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/relay-promote' && (inputs.relay_sandbox == 'start' || inputs.relay_sandbox == 'poll')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::355206939880:role/RelaySandboxResync
+          aws-region: us-east-1
+      - name: Request or verify sandbox replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.relay_sandbox }}
+          SANDBOX_INSTANCE: i-0d8b17c80423ce6c9
+        run: bash .github/scripts/relay-resync.sh "$MODE"
+
   build:
+    if: github.event_name != 'workflow_dispatch' || inputs.relay_sandbox == 'disabled'
     uses: ./.github/workflows/reusable-job.yml
     with:
       job-name: "Soak Test"

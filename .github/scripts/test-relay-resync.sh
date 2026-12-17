@@ -13,7 +13,7 @@ gh() {
     */relay/main) echo main ;;
     */compare/*) echo "${RELATION:-ahead}" ;;
     */statuses/*) echo "$*" >>"$GITHUB_OUTPUT" ;;
-    */statuses\?*) jq -n --arg s "${STATUS:-pending}" --arg id "$run" '[{state:$s,description:$id,context:"relay/resync-from-genesis",creator:{login:"github-actions[bot]"}}]' ;;
+    */statuses\?*) jq -n --arg ctx "${CTX:-relay/resync-from-genesis}" --arg s "${STATUS:-pending}" --arg id "$run" '[{state:$s,description:$id,context:$ctx,creator:{login:"github-actions[bot]"}}]' ;;
     *) return 1 ;;
   esac
 }
@@ -40,3 +40,19 @@ RELATION=identical STATUS=success gate promote && exit 1
 STATUS=success gate promote
 [[ $(grep -c -- --data "$GITHUB_OUTPUT") == 1 ]]
 echo "Manual resync checks passed"
+
+aws() {
+  case "$2" in
+    send-command) echo "ssm $*" >>"$GITHUB_OUTPUT"; echo command-id ;;
+    wait) return 0 ;;
+    get-command-invocation) curl ;;
+    *) return 1 ;;
+  esac
+}
+export -f aws
+export SANDBOX_INSTANCE=i-test CTX=relay/sandbox-resync
+RELATION=identical gate start
+STATUS=pending gate poll
+gate promote && exit 1
+grep -q 'context=relay/sandbox-resync -f state=success' "$GITHUB_OUTPUT"
+[[ $(grep -c '^ssm ' "$GITHUB_OUTPUT") == 2 ]]
