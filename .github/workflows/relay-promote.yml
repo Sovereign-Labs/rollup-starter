@@ -44,6 +44,8 @@ jobs:
           git fetch origin relay/sdk-upgrade relay/main
           [[ "$SHA" == "$(git rev-parse origin/relay/sdk-upgrade)" ]] \
             || { echo "::error::$SHA is no longer the relay/sdk-upgrade tip"; exit 1; }
+          [[ "$SHA" != "$(git rev-parse origin/relay/main)" ]] \
+            || { echo "::error::Already on relay/main"; exit 1; }
           git merge-base --is-ancestor origin/relay/main "$SHA" \
             || { echo "::error::relay/main is not an ancestor of $SHA; cannot fast-forward"; exit 1; }
           git push origin "$SHA:refs/heads/relay/main"

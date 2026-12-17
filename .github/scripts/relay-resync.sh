@@ -25,8 +25,6 @@ latest=$(gh api "$repo/commits/$sha/statuses?per_page=100" |
 state=$(jq -r .state <<<"$latest")
 if [[ $mode == start ]]; then
   main=$(gh api "$repo/git/ref/heads/relay/main" --jq .object.sha)
-  relation=$(gh api "$repo/compare/$main...$sha" --jq .status)
-  [[ $relation == ahead ]] || { echo "Candidate must be ahead of relay/main"; exit 1; }
   body=$(jq -n --arg s "$sha" --arg m "$main" '{sdk_upgrade_sha:$s,relay_main_sha:$m}')
   if [[ $state == success ]]; then
     publish error "Revalidation requested"
@@ -53,6 +51,9 @@ ack=$(jq -er --arg id "$id" --arg sha "$sha" '
   .state' <<<"$result")
 jq -c '{sha,run_id,state,finished_at,head}' <<<"$result" >> "$GITHUB_STEP_SUMMARY"
 if [[ $mode == promote ]]; then
+  main=$(gh api "$repo/git/ref/heads/relay/main" --jq .object.sha)
+  relation=$(gh api "$repo/compare/$main...$sha" --jq .status)
+  [[ $relation == ahead ]] || { echo "Candidate must be ahead of relay/main"; exit 1; }
   [[ $ack == success ]] || { echo "Runner did not confirm $id"; exit 1; }
   exit 0
 fi

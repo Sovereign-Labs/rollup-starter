@@ -11,7 +11,7 @@ gh() {
   case "$2" in
     */sdk-upgrade) echo "$candidate" ;;
     */relay/main) echo main ;;
-    */compare/*) echo ahead ;;
+    */compare/*) echo "${RELATION:-ahead}" ;;
     */statuses/*) echo "$*" >>"$GITHUB_OUTPUT" ;;
     */statuses\?*) jq -n --arg s "${STATUS:-pending}" --arg id "$run" '[{state:$s,description:$id,context:"relay/resync-from-genesis",creator:{login:"github-actions[bot]"}}]' ;;
     *) return 1 ;;
@@ -25,7 +25,7 @@ curl() {
 }
 export -f gh curl
 gate() { bash "$(dirname "$0")/relay-resync.sh" "$1"; }
-gate start
+RELATION=identical gate start
 grep -q state=pending "$GITHUB_OUTPUT"
 gate poll
 grep -q state=success "$GITHUB_OUTPUT"
@@ -36,6 +36,7 @@ STATUS=success ACK=pending gate promote && exit 1
 STATUS=success ACK_SHA=stale gate promote && exit 1
 STATUS=success ACK_ID=wrong gate promote && exit 1
 STATUS=success UNREACHABLE=true gate promote && exit 1
+RELATION=identical STATUS=success gate promote && exit 1
 STATUS=success gate promote
 [[ $(grep -c -- --data "$GITHUB_OUTPUT") == 1 ]]
 echo "Manual resync checks passed"
