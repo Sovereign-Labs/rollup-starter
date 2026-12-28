@@ -10,6 +10,7 @@ version = "1.0.0"
 
 [dependencies]
 alloy-primitives = { workspace = true, features = ["borsh"] }
+alloy-sol-types = { workspace = true }
 borsh = { workspace = true }
 bytes = { workspace = true }
 parking_lot = { workspace = true, optional = true }
