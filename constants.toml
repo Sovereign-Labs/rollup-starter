@@ -157,6 +157,12 @@ EVM_RECEIPT_ACTUAL_FEE_HEIGHT = 2_093_260
 # has been scheduled.
 ENABLE_EVM_CUSTOM_PRECOMPILES_AT = 2_946_000
 
+# From this rollup height, the price oracle precompile reverts with a custom error (refunding unspent
+# gas) when a request is malformed or a price is unavailable. Before it, those calls consume all
+# forwarded gas and return no data. This is state-breaking: keep it disabled until an activation
+# height has been scheduled, and every node must run a binary with that height before it is reached.
+PRICE_ORACLE_REVERT_AT = 9223372036854775807
+
 # Maximum amount of gas the sequencer can pay for the tx execution ---
 MAX_SEQUENCER_EXEC_GAS_PER_TX = [1_000_000_000, 1_000_000_000]
 

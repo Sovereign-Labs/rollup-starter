@@ -1,10 +1,12 @@
 use std::marker::PhantomData;
 
-use alloy_primitives::{Address, Bytes};
+use alloy_primitives::{Address, Bytes, U256};
+use alloy_sol_types::{sol, SolError};
 use borsh::BorshDeserialize;
 use sov_evm::precompiles::{
     EvmPrecompile, EvmPrecompileEnv, PrecompileError, PrecompileOutput, PrecompileResult,
 };
+use sov_modules_api::macros::config_value;
 use sov_modules_api::{Spec, TxState};
 #[cfg(feature = "native")]
 use std::sync::OnceLock;
@@ -18,6 +20,16 @@ pub const PRICE_ORACLE_PRECOMPILE_ADDRESS: Address = Address::new([
 
 pub const PRICE_ORACLE_PRECOMPILE_BASE_GAS: u64 = 3_000;
 pub const PRICE_ORACLE_PRECOMPILE_WORD_GAS: u64 = 16;
+
+sol! {
+    /// The request was not a 32-byte provider id followed by a 32-byte feed id.
+    #[derive(Debug, PartialEq, Eq)]
+    error InvalidRequestLength(uint256 length);
+
+    /// No price report is available to this transaction for the requested feed.
+    #[derive(Debug, PartialEq, Eq)]
+    error PriceNotAvailable(bytes32 providerId, bytes32 feedId);
+}
 
 #[derive(Clone, Default)]
 pub struct PriceOraclePrecompile<S> {
@@ -40,23 +52,44 @@ impl<S: Spec> EvmPrecompile<S> for PriceOraclePrecompile<S> {
             return Err(PrecompileError::OutOfGas);
         }
 
-        let (provider_id, feed_id) = decode_feed_request(input)?;
+        let reverts_enabled =
+            env.state.rollup_height_to_access().get() >= config_value!("PRICE_ORACLE_REVERT_AT");
+
+        let (provider_id, feed_id) = decode_feed_request(input).map_err(|halt| {
+            let error = InvalidRequestLength {
+                length: U256::from(input.len()),
+            };
+            revert_or_halt(reverts_enabled, &error, halt)
+        })?;
         let feed_key = FeedKey::new(provider_id, feed_id);
+        // Every way a price can be missing reverts with the same error. Contracts can observe the
+        // revert data, so it must not depend on how the sequencing data came to lack the report.
+        let price_not_available = |halt| {
+            let error = PriceNotAvailable {
+                providerId: provider_id,
+                feedId: feed_id,
+            };
+            revert_or_halt(reverts_enabled, &error, halt)
+        };
 
         let report = match env.sov_context {
             Some(context) => {
                 let sequencing_data = context.sequencing_data().as_ref().ok_or_else(|| {
-                    PrecompileError::State("no sequencing data attached to transaction".to_string())
+                    price_not_available(PrecompileError::State(
+                        "no sequencing data attached to transaction".to_string(),
+                    ))
                 })?;
                 let reports = PriceReports::try_from_slice(sequencing_data).map_err(|err| {
-                    PrecompileError::State(format!("could not decode sequencing data: {err}"))
+                    price_not_available(PrecompileError::State(format!(
+                        "could not decode sequencing data: {err}"
+                    )))
                 })?;
                 let report = reports
                     .get(&feed_key)
                     .ok_or_else(|| {
-                        PrecompileError::InvalidInput(format!(
+                        price_not_available(PrecompileError::InvalidInput(format!(
                             "no price report for provider {provider_id} feed {feed_id}"
-                        ))
+                        )))
                     })?
                     .clone();
 
@@ -80,9 +113,9 @@ impl<S: Spec> EvmPrecompile<S> for PriceOraclePrecompile<S> {
                     .get_or_init(crate::prices::snapshot_prices)
                     .get(&feed_key)
                     .ok_or_else(|| {
-                        PrecompileError::InvalidInput(format!(
+                        price_not_available(PrecompileError::InvalidInput(format!(
                             "no price report for provider {provider_id} feed {feed_id}"
-                        ))
+                        )))
                     })?
                     .clone()
             }
@@ -98,6 +131,21 @@ impl<S: Spec> EvmPrecompile<S> for PriceOraclePrecompile<S> {
             gas_used,
             bytes: Bytes::from(report),
         })
+    }
+}
+
+/// Returns `error` as a revert charging the base gas, or `halt` before reverts are activated.
+fn revert_or_halt(
+    reverts_enabled: bool,
+    error: &impl SolError,
+    halt: PrecompileError,
+) -> PrecompileError {
+    if !reverts_enabled {
+        return halt;
+    }
+    PrecompileError::Revert {
+        gas_used: PRICE_ORACLE_PRECOMPILE_BASE_GAS,
+        output: Bytes::from(error.abi_encode()),
     }
 }
 

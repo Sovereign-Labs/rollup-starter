@@ -2,12 +2,13 @@
 
 use std::sync::LazyLock;
 
-use alloy_primitives::{keccak256, B256};
+use alloy_primitives::{keccak256, B256, U256};
+use alloy_sol_types::SolError;
 use borsh::BorshDeserialize;
 use bytes::Bytes;
 use price_oracle::{
-    FeedKey, PriceOraclePrecompile, PriceReports, UsedFeedKeys, PRICE_ORACLE_PRECOMPILE_BASE_GAS,
-    PRICE_ORACLE_PRECOMPILE_WORD_GAS,
+    FeedKey, InvalidRequestLength, PriceNotAvailable, PriceOraclePrecompile, PriceReports,
+    UsedFeedKeys, PRICE_ORACLE_PRECOMPILE_BASE_GAS, PRICE_ORACLE_PRECOMPILE_WORD_GAS,
 };
 use sov_evm::precompiles::{EvmPrecompile, EvmPrecompileEnv, PrecompileError, PrecompileResult};
 use sov_modules_api::capabilities::mocks::MockKernel;
@@ -284,4 +285,88 @@ fn records_used_feed_key_even_when_out_of_gas() {
     assert!(matches!(err, PrecompileError::OutOfGas));
 
     assert_eq!(used_feed_keys(&ctx), vec![key]);
+}
+
+/// Activates reverts at genesis. The override is process-wide, so tests must run under nextest.
+fn activate_reverts() {
+    std::env::set_var("SOV_TEST_CONST_OVERRIDE_PRICE_ORACLE_REVERT_AT", "0");
+}
+
+fn revert_with(error: impl SolError) -> PrecompileError {
+    PrecompileError::Revert {
+        gas_used: PRICE_ORACLE_PRECOMPILE_BASE_GAS,
+        output: error.abi_encode().into(),
+    }
+}
+
+fn price_not_available(feed_id: B256) -> PrecompileError {
+    revert_with(PriceNotAvailable {
+        providerId: *PROVIDER_ID,
+        feedId: feed_id,
+    })
+}
+
+#[test]
+fn missing_feed_reverts_after_activation() {
+    activate_reverts();
+    let reports = reports_with(&[(FeedKey::new(*PROVIDER_ID, feed_id(1)), b"present")]);
+    let ctx = context(Some(&reports));
+
+    let err = run(Some(&ctx), &request(*PROVIDER_ID, feed_id(2)), GAS_LIMIT).unwrap_err();
+    assert_eq!(err, price_not_available(feed_id(2)));
+}
+
+#[test]
+fn missing_sequencing_data_reverts_after_activation() {
+    activate_reverts();
+    let ctx = context(None);
+
+    let err = run(Some(&ctx), &request(*PROVIDER_ID, feed_id(1)), GAS_LIMIT).unwrap_err();
+    assert_eq!(err, price_not_available(feed_id(1)));
+}
+
+#[test]
+fn undecodable_sequencing_data_reverts_after_activation() {
+    activate_reverts();
+    let ctx =
+        context_with_raw_sequencing_data(Some(sov_rollup_interface::Bytes::from(vec![0xff; 8])));
+
+    let err = run(Some(&ctx), &request(*PROVIDER_ID, feed_id(1)), GAS_LIMIT).unwrap_err();
+    assert_eq!(err, price_not_available(feed_id(1)));
+}
+
+#[test]
+fn missing_context_with_unknown_feed_reverts_after_activation() {
+    activate_reverts();
+
+    let err = run(None, &request(*PROVIDER_ID, feed_id(1)), GAS_LIMIT).unwrap_err();
+    assert_eq!(err, price_not_available(feed_id(1)));
+}
+
+#[test]
+fn wrong_length_request_reverts_after_activation() {
+    activate_reverts();
+    let ctx = context(Some(&reports_with(&[])));
+
+    let err = run(Some(&ctx), &[0u8; 300], GAS_LIMIT).unwrap_err();
+    assert_eq!(
+        err,
+        revert_with(InvalidRequestLength {
+            length: U256::from(300),
+        })
+    );
+}
+
+#[test]
+fn insufficient_base_gas_is_out_of_gas_after_activation() {
+    activate_reverts();
+    let ctx = context(Some(&reports_with(&[])));
+
+    let err = run(
+        Some(&ctx),
+        &request(*PROVIDER_ID, feed_id(1)),
+        PRICE_ORACLE_PRECOMPILE_BASE_GAS - 1,
+    )
+    .unwrap_err();
+    assert_eq!(err, PrecompileError::OutOfGas);
 }
