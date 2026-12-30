@@ -9,8 +9,8 @@ resolver = "2"
 [dependencies]
 anyhow = { version = "1.0.95" }
 
-risc0-zkvm = { version = "3.0", default-features = false, features = ["std"] }
-risc0-zkvm-platform = { version = "2.2" }
+risc0-zkvm = { version = "3.2.0", default-features = false, features = ["std"] }
+risc0-zkvm-platform = { version = "2.2.3" }
 
 serde = { version = "1.0.188", features = ["derive", "rc"] }
 

@@ -9,8 +9,8 @@ resolver = "2"
 [dependencies]
 anyhow = { version = "1.0.95" }
 
-risc0-zkvm = { version = "3.0", default-features = false, features = ["std"] }
-risc0-zkvm-platform = { version = "2.2" }
+risc0-zkvm = { version = "3.2.0", default-features = false, features = ["std"] }
+risc0-zkvm-platform = { version = "2.2.3" }
 
 sov-address = { git = "https://github.com/Sovereign-Labs/sovereign-sdk.git", rev = "c7046e2ffd71b5ba1877a5fb15a40805924e9ac9", features = ["evm"] }
 sov-rollup-interface = { git = "https://github.com/Sovereign-Labs/sovereign-sdk.git", rev = "c7046e2ffd71b5ba1877a5fb15a40805924e9ac9" }

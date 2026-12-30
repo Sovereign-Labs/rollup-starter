@@ -31,8 +31,8 @@ lint: ## Run fmt, check and clippy with the most important feature combinations
 
 install-risc0-toolchain: ## Install correct version of RISC0 toolchain
 	curl -L https://risczero.com/install | bash
-	~/.risc0/bin/rzup install cargo-risczero 3.0.5
-	~/.risc0/bin/rzup install r0vm 3.0.5
+	~/.risc0/bin/rzup install cargo-risczero 3.2.0
+	~/.risc0/bin/rzup install r0vm 3.2.0
 	~/.risc0/bin/rzup install rust 1.91.1
 	~/.risc0/bin/rzup install cpp 2024.1.5
 	@echo "Risc0 toolchain version:"
